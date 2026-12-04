@@ -1,0 +1,307 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated clinician, pharmacist, patient, or admin account profile.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "activeRole": { "type": "string", "enum": ["doctor", "pharmacist", "patient", "admin"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "activeRole", "createdAt", "updatedAt"]
+    },
+    "PatientRecord": {
+      "title": "PatientRecord",
+      "description": "Patient demographic summary, Egyptian National ID, allergies, conditions, and EHR sync status.",
+      "type": "object",
+      "properties": {
+        "patientId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "workspaceOwnerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "mrn": { "type": "string", "minLength": 4, "maxLength": 32 },
+        "nationalId": { "type": "string", "maxLength": 24 },
+        "governorate": { "type": "string", "maxLength": 64 },
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "dob": { "type": "string", "minLength": 8, "maxLength": 20 },
+        "bloodType": { "type": "string", "minLength": 1, "maxLength": 8 },
+        "department": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "attendingDoctorName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "allergies": { "type": "array", "description": "Bounded list of documented allergies (max 20)." },
+        "conditions": { "type": "array", "description": "Bounded list of active diagnoses (max 25)." },
+        "ehrSource": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "ehrSyncedAt": { "type": "string", "maxLength": 64 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["patientId", "workspaceOwnerUid", "mrn", "fullName", "dob", "department", "attendingDoctorName", "allergies", "conditions", "ehrSource", "createdAt", "updatedAt"]
+    },
+    "Prescription": {
+      "title": "Prescription",
+      "description": "Prescribed or patient-reported medication order with schedule times, pharmacist verification, and clinical override notes.",
+      "type": "object",
+      "properties": {
+        "prescriptionId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "workspaceOwnerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "patientId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "drugId": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "drugName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "genericName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "drugClass": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "doseMg": { "type": "number" },
+        "unit": { "type": "string", "minLength": 1, "maxLength": 16 },
+        "frequencyPerDay": { "type": "number" },
+        "scheduledTimes": { "type": "array", "description": "List of HH:mm dose times (max 8)." },
+        "prescribedBy": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "status": { "type": "string", "enum": ["active", "paused", "discontinued"] },
+        "verificationStatus": { "type": "string", "enum": ["pending_pharmacist", "approved", "held_by_pharmacist"] },
+        "verifiedBy": { "type": "string", "maxLength": 120 },
+        "pharmacistNote": { "type": "string", "maxLength": 400 },
+        "overrideReason": { "type": "string", "maxLength": 400 },
+        "instructions": { "type": "string", "maxLength": 300 },
+        "source": { "type": "string", "enum": ["hospital", "ehr_sync", "patient_reported"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["prescriptionId", "workspaceOwnerUid", "patientId", "drugId", "drugName", "genericName", "drugClass", "doseMg", "unit", "frequencyPerDay", "scheduledTimes", "prescribedBy", "status", "createdAt", "updatedAt"]
+    },
+    "LabResult": {
+      "title": "LabResult",
+      "description": "Patient laboratory test measurement affecting clinical safety checks.",
+      "type": "object",
+      "properties": {
+        "labId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "workspaceOwnerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "patientId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "testName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "code": { "type": "string", "minLength": 2, "maxLength": 24 },
+        "value": { "type": "number" },
+        "unit": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "referenceRange": { "type": "string", "minLength": 1, "maxLength": 48 },
+        "flag": { "type": "string", "enum": ["normal", "high", "low", "critical"] },
+        "recordedBy": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["labId", "workspaceOwnerUid", "patientId", "testName", "code", "value", "unit", "referenceRange", "flag", "recordedBy", "createdAt"]
+    },
+    "Diagnosis": {
+      "title": "Diagnosis",
+      "description": "Structured physician diagnosis and clinical assessment entry.",
+      "type": "object",
+      "properties": {
+        "diagnosisId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "workspaceOwnerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "patientId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "conditionName": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "icdCode": { "type": "string", "maxLength": 24 },
+        "severity": { "type": "string", "enum": ["mild", "moderate", "severe"] },
+        "status": { "type": "string", "enum": ["active", "chronic", "resolved"] },
+        "clinicalNotes": { "type": "string", "minLength": 2, "maxLength": 600 },
+        "diagnosedBy": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["diagnosisId", "workspaceOwnerUid", "patientId", "conditionName", "severity", "status", "clinicalNotes", "diagnosedBy", "createdAt", "updatedAt"]
+    },
+    "LabOrder": {
+      "title": "LabOrder",
+      "description": "Physician-requested laboratory or radiology diagnostic test order.",
+      "type": "object",
+      "properties": {
+        "orderId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "workspaceOwnerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "patientId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "testCode": { "type": "string", "minLength": 2, "maxLength": 24 },
+        "testName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "section": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "priority": { "type": "string", "enum": ["routine", "urgent"] },
+        "status": { "type": "string", "enum": ["pending", "completed", "cancelled"] },
+        "orderedBy": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "notes": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orderId", "workspaceOwnerUid", "patientId", "testCode", "testName", "section", "priority", "status", "orderedBy", "createdAt", "updatedAt"]
+    },
+    "DiagnosticFile": {
+      "title": "DiagnosticFile",
+      "description": "Uploaded radiology scan or laboratory PDF/image metadata structured for future AI diagnostic pipelines.",
+      "type": "object",
+      "properties": {
+        "fileId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "workspaceOwnerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "patientId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "category": { "type": "string", "enum": ["radiology", "lab_report"] },
+        "modality": { "type": "string", "minLength": 2, "maxLength": 64 },
+        "title": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "fileName": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "mimeType": { "type": "string", "minLength": 3, "maxLength": 80 },
+        "sizeKb": { "type": "number" },
+        "findingsSummary": { "type": "string", "minLength": 2, "maxLength": 600 },
+        "aiReadyTag": { "type": "string", "minLength": 2, "maxLength": 64 },
+        "recordedBy": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["fileId", "workspaceOwnerUid", "patientId", "category", "modality", "title", "fileName", "mimeType", "sizeKb", "findingsSummary", "aiReadyTag", "recordedBy", "createdAt"]
+    },
+    "Appointment": {
+      "title": "Appointment",
+      "description": "Clinical consultation appointment between patient and hospital physician.",
+      "type": "object",
+      "properties": {
+        "appointmentId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "workspaceOwnerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "patientId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "patientName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "doctorId": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "doctorName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "specialty": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "slotLabel": { "type": "string", "minLength": 3, "maxLength": 64 },
+        "reason": { "type": "string", "minLength": 2, "maxLength": 240 },
+        "status": { "type": "string", "enum": ["scheduled", "checked_in", "completed", "cancelled"] },
+        "clinicalNotes": { "type": "string", "maxLength": 600 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["appointmentId", "workspaceOwnerUid", "patientId", "patientName", "doctorId", "doctorName", "specialty", "slotLabel", "reason", "status", "createdAt", "updatedAt"]
+    },
+    "CareMessage": {
+      "title": "CareMessage",
+      "description": "PDPL/HIPAA-protected clinical message between patient and care team.",
+      "type": "object",
+      "properties": {
+        "messageId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "workspaceOwnerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "patientId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderRole": { "type": "string", "enum": ["doctor", "pharmacist", "patient", "admin"] },
+        "senderName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "body": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["messageId", "workspaceOwnerUid", "patientId", "senderRole", "senderName", "body", "createdAt"]
+    },
+    "RecoveryMilestone": {
+      "title": "RecoveryMilestone",
+      "description": "Patient recovery milestone and quick status enhancement log.",
+      "type": "object",
+      "properties": {
+        "milestoneId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "workspaceOwnerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "patientId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "targetMetric": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "progressPct": { "type": "number" },
+        "status": { "type": "string", "enum": ["on_track", "needs_review", "achieved"] },
+        "patientNote": { "type": "string", "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["milestoneId", "workspaceOwnerUid", "patientId", "title", "targetMetric", "progressPct", "status", "createdAt", "updatedAt"]
+    },
+    "StaffMember": {
+      "title": "StaffMember",
+      "description": "Hospital clinical staff member managed by Admin with Egyptian Syndicate license.",
+      "type": "object",
+      "properties": {
+        "staffId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "workspaceOwnerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "role": { "type": "string", "enum": ["doctor", "pharmacist", "admin"] },
+        "department": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "licenseNumber": { "type": "string", "minLength": 3, "maxLength": 40 },
+        "status": { "type": "string", "enum": ["active", "suspended"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["staffId", "workspaceOwnerUid", "fullName", "role", "department", "licenseNumber", "status", "createdAt", "updatedAt"]
+    },
+    "HospitalPolicy": {
+      "title": "HospitalPolicy",
+      "description": "Hospital-wide medication safety & PDPL/GAHAR compliance configuration.",
+      "type": "object",
+      "properties": {
+        "policyId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "workspaceOwnerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "facilityName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "strictBlockContraindicated": { "type": "boolean" },
+        "requirePharmacistReview": { "type": "boolean" },
+        "sessionTimeoutMinutes": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["policyId", "workspaceOwnerUid", "facilityName", "strictBlockContraindicated", "requirePharmacistReview", "sessionTimeoutMinutes", "createdAt", "updatedAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Immutable PDPL/HIPAA compliance audit trail.",
+      "type": "object",
+      "properties": {
+        "logId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "workspaceOwnerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "actorName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "actorRole": { "type": "string", "enum": ["doctor", "pharmacist", "patient", "admin", "system"] },
+        "action": { "type": "string", "minLength": 2, "maxLength": 64 },
+        "resourceType": { "type": "string", "minLength": 2, "maxLength": 48 },
+        "summary": { "type": "string", "minLength": 2, "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["logId", "workspaceOwnerUid", "actorName", "actorRole", "action", "resourceType", "summary", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User account profiles with owner-restricted read/write access."
+    },
+    "/patients/{patientId}": {
+      "schema": { "$ref": "#/entities/PatientRecord" },
+      "description": "Patient EHR summaries and allergy/condition records scoped by workspaceOwnerUid."
+    },
+    "/prescriptions/{prescriptionId}": {
+      "schema": { "$ref": "#/entities/Prescription" },
+      "description": "Active and historical medication orders scoped by workspaceOwnerUid."
+    },
+    "/labResults/{labId}": {
+      "schema": { "$ref": "#/entities/LabResult" },
+      "description": "Patient lab measurements scoped by workspaceOwnerUid."
+    },
+    "/diagnoses/{diagnosisId}": {
+      "schema": { "$ref": "#/entities/Diagnosis" },
+      "description": "Structured physician diagnosis entries scoped by workspaceOwnerUid."
+    },
+    "/labOrders/{orderId}": {
+      "schema": { "$ref": "#/entities/LabOrder" },
+      "description": "Categorized physician diagnostic orders scoped by workspaceOwnerUid."
+    },
+    "/diagnosticFiles/{fileId}": {
+      "schema": { "$ref": "#/entities/DiagnosticFile" },
+      "description": "Uploaded radiology and lab report metadata ready for future AI features."
+    },
+    "/appointments/{appointmentId}": {
+      "schema": { "$ref": "#/entities/Appointment" },
+      "description": "Clinician and patient appointment schedule scoped by workspaceOwnerUid."
+    },
+    "/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/CareMessage" },
+      "description": "Append-only care messages scoped by workspaceOwnerUid."
+    },
+    "/milestones/{milestoneId}": {
+      "schema": { "$ref": "#/entities/RecoveryMilestone" },
+      "description": "Patient recovery milestones and status check-ins scoped by workspaceOwnerUid."
+    },
+    "/staffMembers/{staffId}": {
+      "schema": { "$ref": "#/entities/StaffMember" },
+      "description": "Admin-managed hospital clinical staff directory scoped by workspaceOwnerUid."
+    },
+    "/hospitalPolicies/{policyId}": {
+      "schema": { "$ref": "#/entities/HospitalPolicy" },
+      "description": "Hospital medication safety & PDPL/GAHAR policies scoped by workspaceOwnerUid."
+    },
+    "/auditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Immutable compliance audit records scoped by workspaceOwnerUid."
+    }
+  }
+}

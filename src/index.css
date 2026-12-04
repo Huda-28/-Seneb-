@@ -1,0 +1,169 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Plus Jakarta Sans", "IBM Plex Sans Arabic", system-ui, -apple-system, sans-serif;
+  --font-monumental: "Cinzel", "Amiri", "Plus Jakarta Sans", Georgia, serif;
+  --font-sans: "DM Sans", "IBM Plex Sans Arabic", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-papyrus: #FBF8F1;
+  --color-sandstone: #F4EDE0;
+  --color-sandstone-deep: #EAE0CC;
+  --color-limestone-border: #DFD2B8;
+  --color-obsidian: #1C1917;
+  --color-kohl: #44403C;
+  --color-faience: #0E5A58;
+  --color-faience-dark: #094240;
+  --color-electrum: #B47B2B;
+  --color-gold-hairline: #C5933A;
+  --color-lapis: #1B3B6F;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: #FBF8F1;
+    color: #1C1917;
+    color-scheme: light;
+  }
+
+  html.dark {
+    background-color: #0E1116;
+    color: #F4EFE4;
+    color-scheme: dark;
+  }
+
+  html[dir="rtl"] {
+    font-family: "IBM Plex Sans Arabic", var(--font-sans);
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+  }
+
+  .font-monumental {
+    font-family: var(--font-monumental);
+  }
+
+  html[dir="rtl"] .font-monumental {
+    font-family: "Amiri", "IBM Plex Sans Arabic", Georgia, serif;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  input,
+  select,
+  textarea {
+    color: #1C1917;
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: #78716C;
+    opacity: 1;
+  }
+
+  html.dark input,
+  html.dark select,
+  html.dark textarea {
+    color: #F4EFE4;
+  }
+
+  html.dark input::placeholder,
+  html.dark textarea::placeholder {
+    color: #9C9486;
+    opacity: 1;
+  }
+}
+
+/* Subtle Ancient Egyptian limestone & papyrus surface utilities */
+.egypt-frieze-band {
+  height: 4px;
+  width: 100%;
+  background-image: repeating-linear-gradient(
+    90deg,
+    #0E5A58 0px,
+    #0E5A58 14px,
+    #C5933A 14px,
+    #C5933A 20px,
+    #1B3B6F 20px,
+    #1B3B6F 34px,
+    #EFE5D1 34px,
+    #EFE5D1 40px
+  );
+}
+
+html.dark .egypt-frieze-band {
+  background-image: repeating-linear-gradient(
+    90deg,
+    #117A76 0px,
+    #117A76 14px,
+    #D4A24C 14px,
+    #D4A24C 20px,
+    #255196 20px,
+    #255196 34px,
+    #262B36 34px,
+    #262B36 40px
+  );
+}
+
+.egypt-card {
+  background-color: #FFFFFF;
+  border: 1px solid #DFD2B8;
+  border-radius: 0.75rem;
+  box-shadow: 0 1px 2px rgba(28, 25, 23, 0.04);
+}
+
+html.dark .egypt-card {
+  background-color: #161A22;
+  border-color: #34373D;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+}
+
+.egypt-card-sand {
+  background-color: #F6F0E4;
+  border: 1px solid #DFD2B8;
+  border-radius: 0.75rem;
+}
+
+html.dark .egypt-card-sand {
+  background-color: #1E232D;
+  border-color: #34373D;
+}
+
+.egypt-cartouche {
+  border: 1px solid #C5933A;
+  box-shadow: inset 0 0 0 2px #FBF8F1, 0 1px 3px rgba(180, 123, 43, 0.12);
+}
+
+html.dark .egypt-cartouche {
+  border-color: #D4A24C;
+  box-shadow: inset 0 0 0 2px #161A22, 0 1px 4px rgba(0, 0, 0, 0.4);
+}
+
+.egypt-papyrus-glow {
+  background-image: radial-gradient(
+    ellipse 80% 50% at 50% 0%,
+    rgba(197, 147, 58, 0.08),
+    transparent 70%
+  );
+}
+
+html.dark .egypt-papyrus-glow {
+  background-image: radial-gradient(
+    ellipse 80% 50% at 50% 0%,
+    rgba(76, 212, 197, 0.07),
+    transparent 70%
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

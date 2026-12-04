@@ -1,0 +1,6 @@
+{
+  "name": "𓋹 Seneb",
+  "description": "Hospital medication safety, automated drug interaction guard, EHR synchronization, and HIPAA-compliant patient recovery portal.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
